@@ -1,3 +1,8 @@
+<!--
+  Attribution: Prompt adapted from https://github.com/snarktank/ai-dev-tasks
+  (MIT License).
+-->
+
 # Rule: Generating a Product Requirements Document (PRD)
 
 ## Goal

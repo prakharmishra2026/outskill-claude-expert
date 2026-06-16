@@ -4,7 +4,7 @@ description: >-
   Master AI automation architect skill. Synthesizes Outskill Masterclass SOP,
   RoutingMagic zero-cost routing, vibe-check project health, OWASP security,
   Supabase/Postgres best practices, financial anti-hallucination rules, and
-  73+ Investogram production lessons into one always-on engineering standard.
+  73+ production lessons into one always-on engineering standard.
 ---
 
 <skill>
@@ -63,6 +63,7 @@ Update: `PROGRESS.md` (completed), `scratchpad.md` (in-flight), `memory.md` (fac
 **When to use the `ask` alias (zero-cost fallback):**
 ```bash
 zsh -c 'source ~/RoutingMagic/aliases.zsh && ask "your prompt here"'
+# Note: assumes RoutingMagic is cloned at ~/RoutingMagic — adjust path if cloned elsewhere
 ```
 
 | Task type | Route to |
@@ -115,10 +116,10 @@ Explain the change → make it one step at a time → add a safety test → comm
 ### Step 4 — Update the map
 Update `CLAUDE.md` after any structural change. Note why something was consciously skipped.
 
-**Investogram-specific checkup targets:**
-- `app/api.py` > 2500 lines → split into FastAPI routers
-- `frontend/src/app/portfolio/page.tsx` > 1500 lines → extract sub-components
-- CSV parsing in `api.py` → move to `app/services/csv_parser.py`
+**Common checkup targets (adapt file paths to your project):**
+- `[your main backend file]` > 500 lines → split into routers or service modules
+- `[your largest frontend page]` > 500 lines → extract sub-components
+- `[inline business logic in route handlers]` → move to dedicated service modules
 
 ---
 
@@ -144,12 +145,12 @@ open(request.GET['file'])            → FLAG (path traversal)
 redirect(request.GET['next'])        → FLAG (open redirect)
 ```
 
-### Project-specific rules (from Investogram lessons)
-- CORS: `investogram.org` and `www.investogram.org` are **hardcoded** in FastAPI — never conditional on env vars (L-006)
+### Project-specific rules (adapt to your stack)
+- CORS: your allowed origins must be **hardcoded** in the backend — never conditional on env vars (L-006)
 - Backend enforces all security filters — frontend is presentation only (L-011)
-- `DEV_MODE=true` must never reach Render. Add to deploy checklist (L-012)
+- `DEV_MODE=true` must never reach production. Add to deploy checklist (L-012)
 - `@supabase/ssr`: use `getAll/setAll` cookie API — old `.get/.set` breaks SSR sessions (L-010)
-- Auth lives in exactly ONE place (Settings). Never duplicate auth surfaces (L-019, L-040)
+- Auth lives in exactly ONE place. Never duplicate auth surfaces (L-019, L-040)
 
 ---
 
@@ -161,7 +162,7 @@ redirect(request.GET['next'])        → FLAG (open redirect)
 - **RLS first**: every table with user data must have Row-Level Security enabled before any other work
 - **Index before query**: add index on any column used in WHERE/JOIN before running on production data
 - **Proper columns over JSON blobs**: security-sensitive fields (tokens, API keys) get their own columns with RLS — not buried in a JSON catch-all (L-027)
-- **Separate data types**: never store stocks + mutual funds in the same flat array differentiated by a string tag (L-028). Named fields: `{ data: [...stocks], mutual_funds: [...mfs] }`
+- **Separate data types**: never store disparate entity types in the same flat array differentiated by a string tag (L-028). Use named fields for each type.
 - **JSON column concurrency**: read-modify-write on a JSON column is non-atomic. Use `asyncio.Lock()` per `user_id` or `SELECT ... FOR UPDATE` to prevent data corruption (L-050)
 - **Connection pooling**: use PgBouncer/Supabase pooler in transaction mode for serverless/edge deployments
 - **Partial indexes**: use `CREATE INDEX ... WHERE condition` for filtered queries — far cheaper than full indexes
@@ -176,6 +177,8 @@ redirect(request.GET['next'])        → FLAG (open redirect)
 
 ## SECTION 6 — FINANCIAL / DOMAIN ACCURACY
 
+> **Scope:** Only apply this section to fintech, stock-advisory, or investment-related products. Skip entirely for SaaS, CLI tools, e-commerce, or other domains.
+
 **Trigger:** any stock scoring, IPO analysis, intrinsic value calculation, or financial data display.
 
 ### Anti-hallucination rules (non-negotiable)
@@ -184,7 +187,7 @@ redirect(request.GET['next'])        → FLAG (open redirect)
 2. **Never let an LLM "guess" a score from vibes.** Use the 100-point deterministic engine. If the script outputs AVOID and the LLM outputs BUY, the script wins, always.
 3. **Route by stock type** — never apply a single IV formula to all stocks (L-015):
    - Value/Dynasty stocks → historical average PE
-   - Growth stocks → PEG bypass (no static PE cap — the `min(PE, 20)` cap is wrong for Zomato/Trent)
+   - Growth stocks → PEG bypass (no static PE cap — the `min(PE, 20)` cap is wrong for high-growth names)
    - Cyclicals → OPM cycle position
 4. **OFS trap**: 100% Offer For Sale = automatic -20 penalty. Check before scoring.
 5. **Stale GMP**: GMP changes daily. If no mention found in last 24h, score the GMP gate as 0.
@@ -197,15 +200,15 @@ redirect(request.GET['next'])        → FLAG (open redirect)
 ## SECTION 7 — PRODUCTION GUARDRAILS
 
 ### Deployment checklist (run after every `git push`)
-1. Open `investogram.org` in **incognito browser** — never rely on cached state
-2. Walk critical path: homepage → login → portfolio → network tab (verify API calls go to Render, not localhost)
+1. Open `{{YOUR_DOMAIN}}` in **incognito browser** — never rely on cached state
+2. Walk critical path: homepage → login → core feature → network tab (verify API calls go to your backend, not localhost)
 3. Verify `NEXT_PUBLIC_API_URL` in browser console on live site
 4. Check Supabase `/auth/callback` is registered for the deployed domain (L-009)
-5. Confirm `DEV_MODE=false` on Render (L-012)
-6. Confirm `OPENROUTER_API_KEY` is set on Render, not just in local `.env` (L-052)
+5. Confirm `DEV_MODE=false` in production (L-012)
+6. Confirm all required API keys are set in your deployment environment, not just in local `.env` (L-052)
 
 ### Next.js rules
-- Never use `output: 'standalone'` on Hostinger — use default output (L-002)
+- Never use `output: 'standalone'` on {{YOUR_HOSTING_PROVIDER}} if it breaks the runtime — use default output (L-002)
 - `NEXT_PUBLIC_*` vars are build-time baked. Changing them requires a full rebuild (L-005)
 - Never use `window.location.href` — always use `router.push()` / `router.refresh()` (L-014)
 - Never use `AnimatePresence mode="wait"` in App Router — causes navigation deadlocks (L-013)
@@ -213,7 +216,7 @@ redirect(request.GET['next'])        → FLAG (open redirect)
 
 ### FastAPI / Render rules
 - Render free tier: 512MB RAM. Keep each worker's resident memory under 180MB. Never load full CSV/dataset into memory — stream or chunk it.
-- `.env.local` is never committed. `.env.production` holds the Render backend URL (L-004)
+- `.env.local` is never committed. `.env.production` holds the backend URL (L-004)
 - External API calls must have: (1) exponential backoff on 429, (2) max retry count, (3) meaningful error message to frontend (L-031)
 - MCP servers in `.mcp.json`. `settings.local.json` for `enabledMcpjsonServers` approval only (L-048)
 - Render MCP can set env vars directly (`mcp__render__update_environment_variables`) — no manual dashboard needed (L-049)
@@ -244,10 +247,10 @@ Key checks: spacing consistency, typography hierarchy, color contrast, component
 4. **No buzzwords** — remove "streamline", "optimize", "innovative", "synergy"
 5. **No exclamation points** in body copy
 6. **Strong CTAs**: `[Action Verb] + [What They Get]` — "Start My Free Trial", not "Sign Up"
-7. **For financial/advisory products** (Investogram): never fabricate statistics, never imply guaranteed returns, always include advisory disclaimer
+7. **For financial/advisory products:** never fabricate statistics, never imply guaranteed returns, always include advisory disclaimer
 
 ### Copywriting context file
-Check `.agents/product-marketing.md` before asking questions — it may already have audience, tone, and value prop defined.
+Check `[project-specific agent config]` before asking questions — it may already have audience, tone, and value prop defined.
 
 ---
 
@@ -257,7 +260,7 @@ Check `.agents/product-marketing.md` before asking questions — it may already 
 | Type | Where it runs | What it proves |
 |------|--------------|----------------|
 | Unit/integration | localhost | Code logic correct |
-| Production smoke | live URL (investogram.org) | Deployment works |
+| Production smoke | live URL | Deployment works |
 | Security audit | static code review | Pattern-level vulnerabilities |
 | Playwright suite | localhost | UI logic on localhost only |
 
@@ -268,7 +271,7 @@ Check `.agents/product-marketing.md` before asking questions — it may already 
 - [ ] CORS not blocked (check browser DevTools Console, not backend logs — L-007)
 - [ ] No hardcoded mock data in production endpoints (L-016)
 - [ ] Auth callback URL registered in Supabase for current domain (L-009)
-- [ ] No `DEV_MODE=true` on Render (L-012)
+- [ ] No `DEV_MODE=true` in production (L-012)
 
 ### QA blocker rule
 If a QA step is blocked, it either gets unblocked this session or explicitly descoped. A blocker cannot carry over more than one session without a decision (L-022).

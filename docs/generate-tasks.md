@@ -1,3 +1,8 @@
+<!--
+  Attribution: Prompt adapted from https://github.com/snarktank/ai-dev-tasks
+  (MIT License).
+-->
+
 # Rule: Generating a Task List from User Requirements
 
 ## Goal

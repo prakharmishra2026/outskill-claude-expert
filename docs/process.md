@@ -1,3 +1,8 @@
+<!--
+  Attribution: Workflow adapted from https://github.com/snarktank/ai-dev-tasks
+  (MIT License). See original repo for the canonical version.
+-->
+
 # AI Dev Tasks
 
 Welcome to **AI Dev Tasks**! This repository provides a collection of markdown files designed to supercharge your feature development workflow with AI-powered IDEs and CLIs. These tools work with any AI coding assistant including [Amp](https://ampcode.com), Claude Code, Windsurf, and others. By leveraging these structured prompts, you can systematically approach building features, from ideation to implementation, with built-in checkpoints for verification.
