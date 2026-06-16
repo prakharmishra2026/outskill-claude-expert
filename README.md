@@ -20,9 +20,11 @@ This skill synthesizes the best of every skill and hard-won lesson from a produc
 
 ## Installation
 
-This skill is stored at `~/.claude/skills/outskill-claude-expert/SKILL.md`. Claude Code loads it automatically when the skill name is matched.
+```bash
+npx skills add prakharmishra2026/outskill-claude-expert --skill outskill-claude-expert
+```
 
-To install in a new project, copy the skill directory or symlink it:
+Or copy directly into a project:
 
 ```bash
 # Global (all projects)
@@ -43,15 +45,21 @@ The skill auto-activates on any of these triggers:
 - Working with financial data or stock scoring
 - Any Next.js / FastAPI / Supabase / Render deployment task
 
-## Sources Synthesized
+## Repository Structure
 
-- [Outskill Masterclass](https://outskill.com) — PRD/SOP framework
-- [RoutingMagic](https://github.com/prakharmishra2026/RoutingMagic) — zero-cost LLM routing
-- [vibe-check](https://github.com/TexasBedouin/vibe-check) v1.8.0 — project health checkup
-- [security-review](https://github.com/anthropics/claude-code-skills) — OWASP systematic audit
-- [supabase-postgres-best-practices](https://supabase.com/docs) — Postgres optimization
-- [screener-ipo-analyzer](./screener-ipo-analyzer) — financial anti-hallucination pipeline
-- Investogram LESSONS.md — 57+ production lessons from a live Indian stock advisory app
+```
+skills/
+└── outskill-claude-expert/
+    ├── SKILL.md      ← The master skill (9 sections, ~300 lines)
+    └── README.md     ← This file
+
+docs/
+├── curated-links.md          ← All Outskill frameworks, MCPs & essential tools
+├── create-prd.md             ← Snarktank: generate a PRD from a feature idea
+├── generate-tasks.md         ← Snarktank: break PRD into step-by-step tasks
+├── process.md                ← The full Snarktank workflow guide
+└── claudecode_transcripts/   ← Full Outskill masterclass session transcripts
+```
 
 ## Key Principles
 
@@ -61,6 +69,18 @@ The skill auto-activates on any of these triggers:
 4. **Free models first, native Claude for final review** — cost discipline with quality gate
 5. **`/save` at session end** — updates all 4 state files in one command
 
+## Sources Synthesized
+
+- [Outskill Masterclass](https://outskill.com) — PRD/SOP framework (original base skill)
+- [RoutingMagic](https://github.com/prakharmishra2026/RoutingMagic) — zero-cost LLM routing
+- [vibe-check](https://github.com/TexasBedouin/vibe-check) v1.8.0 — project health checkup
+- OWASP Cheat Sheet Series (CC BY-SA 4.0) — security review methodology
+- [Supabase Postgres Best Practices](https://supabase.com/docs) — database optimization
+- Screener IPO Analyzer — financial anti-hallucination pipeline
+- Investogram LESSONS.md — 57+ production lessons from a live Indian stock advisory app
+
 ---
 
-MIT License — built from open-source skills + Investogram institutional knowledge.
+**Attribution:** The Outskill Masterclass methodologies and Snarktank PRD frameworks originate from Outskill (Growthschool). This repository is an independent, community-driven extension — not officially affiliated with or endorsed by Outskill.
+
+MIT License — `SKILL.md` implementation only; does not extend to underlying third-party educational frameworks.
